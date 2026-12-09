@@ -24,7 +24,7 @@ class MiniMaxModelConfigTest(unittest.TestCase):
         self.assertEqual(MINIMAX_DEFAULT_MODEL, "MiniMax-M3.1-Flash")
         self.assertEqual(
             list(MINIMAX_MODELS),
-            ["MiniMax-M3.1-Flash", "MiniMax-M3"],
+            ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"],
         )
 
     def test_model_metadata(self):
@@ -40,6 +40,10 @@ class MiniMaxModelConfigTest(unittest.TestCase):
             flash["pricing_usd_per_million_tokens"],
             {"input": 0.15, "output": 0.60, "cache_read": 0.015, "cache_write": None},
         )
+        m4 = MINIMAX_MODELS["MiniMax-M4"]
+        self.assertEqual(m4["max_output_tokens"], 262_144)
+        self.assertEqual(m4["context_window"], 1_000_000)
+        self.assertEqual(m4["pricing_usd_per_million_tokens"]["cache_read"], 0.05)
         m3 = MINIMAX_MODELS["MiniMax-M3"]
         self.assertEqual(m3["thinking"], ("adaptive", "disabled"))
         self.assertEqual(m3["pricing_usd_per_million_tokens"]["input"], 0.3)
@@ -78,7 +82,7 @@ class MiniMaxModelConfigTest(unittest.TestCase):
     def test_cli_defaults_explicit_models_regions_and_saved_results(self):
         # Exercise CLI -> main -> ConversationManager -> QAAgent -> Requests.
         source = Path(__file__).resolve().parent
-        models = (None, "MiniMax-M3", "MiniMax-M2.7", "custom-model")
+        models = (None, "MiniMax-M4", "MiniMax-M3", "MiniMax-M2.7", "custom-model")
         for region, host in (("global_en", "api.minimax.io"), ("cn_zh", "api.minimaxi.com")):
             for selected in models:
                 with self.subTest(region=region, model=selected):
@@ -154,7 +158,7 @@ class MiniMaxModelConfigTest(unittest.TestCase):
                 runpy.run_path(str(source / "main.py"), run_name="__main__")
         self.assertEqual(result.exception.code, 0)
         help_text = " ".join(output.getvalue().split())
-        self.assertIn("MiniMax-M3.1-Flash, MiniMax-M3", help_text)
+        self.assertIn("MiniMax-M3.1-Flash, MiniMax-M4, MiniMax-M3", help_text)
         self.assertNotIn("MiniMax-M2.7", help_text)
 
 
